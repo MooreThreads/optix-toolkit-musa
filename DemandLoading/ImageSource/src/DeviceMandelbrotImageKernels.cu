@@ -2,9 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 //
 
-#include <cuda.h>
-
-#include <OptiXToolkit/ImageSource/DeviceMandelbrotParams.h>
+#include <OptiXToolkit/ImageSource/DeviceMandelbrotImageKernels.h>
 
 namespace imageSource {
 
@@ -24,17 +22,20 @@ extern "C" __global__ void deviceReadMandelbrotImage(const MandelbrotParams para
         height = ( height == 1 ) ? 1 : height >> 1;
     }
 
-    // Return if the index is out of image
-    if( idx >= width * height )
+    // Return if the index is outside the requested output (which may include
+    // a clipped tile border).
+    if( ( params.all_mip_levels && idx >= width * height )
+        || ( !params.all_mip_levels && idx >= static_cast<int>( params.width * params.height ) ) )
         return;
 
-    int j = idx / width;
-    int i = idx - ( j * width );
+    const int outputWidth = params.all_mip_levels ? width : static_cast<int>( params.width );
+    const int j            = idx / outputWidth;
+    const int i            = idx - ( j * outputWidth );
     
     float4 c{0.0f, 0.0f, 0.0f, 0.0f};
 
     // If inside the mandelbrot image (not on a tile border), get the mandelbrot color 
-    if( params.all_mip_levels || (i < params.clip_width && j < params.clip_height) )
+    if( params.all_mip_levels || ( i < static_cast<int>( params.clip_width ) && j < static_cast<int>( params.clip_height ) ) )
     {
         double dx = static_cast<double>(i + 0.5) / width;
         double x  = params.xmin * (1.0-dx) + params.xmax * dx;
@@ -50,12 +51,21 @@ extern "C" __global__ void deviceReadMandelbrotImage(const MandelbrotParams para
 
 __host__ void launchReadMandelbrotImage( const MandelbrotParams& params, CUstream stream )
 {
-    unsigned int totalThreads = params.width * params.height;
+    unsigned long long totalThreads = static_cast<unsigned long long>( params.width ) * params.height;
     if( params.all_mip_levels == true )
-        totalThreads = totalThreads * 4 / 3;
+    {
+        unsigned int width  = params.width;
+        unsigned int height = params.height;
+        while( width > 1 || height > 1 )
+        {
+            width  = ( width == 1 ) ? 1 : width >> 1;
+            height = ( height == 1 ) ? 1 : height >> 1;
+            totalThreads += static_cast<unsigned long long>( width ) * height;
+        }
+    }
     
     const unsigned int threadsPerBlock = 64;
-    const unsigned int numBLocks       = ( totalThreads + threadsPerBlock - 1 ) / threadsPerBlock;
+    const unsigned int numBLocks       = static_cast<unsigned int>( ( totalThreads + threadsPerBlock - 1 ) / threadsPerBlock );
 
     dim3 grid( numBLocks, 1, 1 );
     dim3 block( threadsPerBlock, 1, 1 );

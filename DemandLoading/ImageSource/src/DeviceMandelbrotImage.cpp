@@ -3,13 +3,12 @@
 //
 
 #include <OptiXToolkit/ImageSource/DeviceMandelbrotImage.h>
+#include <OptiXToolkit/ImageSource/DeviceMandelbrotImageKernels.h>
 
 #include <OptiXToolkit/Error/ErrorCheck.h>
 #include <OptiXToolkit/Error/cudaErrorCheck.h>
 
 namespace imageSource {
-
-void launchReadMandelbrotImage( const MandelbrotParams& params, CUstream stream );
 
 DeviceMandelbrotImage::DeviceMandelbrotImage( unsigned int width, unsigned int height, double xmin, double ymin, double xmax, double ymax )
 {

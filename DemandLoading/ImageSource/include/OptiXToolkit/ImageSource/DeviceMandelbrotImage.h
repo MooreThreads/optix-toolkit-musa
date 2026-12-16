@@ -8,6 +8,7 @@
 #include <OptiXToolkit/ImageSource/TextureInfo.h>
 
 #include <OptiXToolkit/ImageSource/DeviceMandelbrotParams.h>
+#include <OptiXToolkit/ImageSource/DeviceMandelbrotImageKernels.h>
 
 #include <algorithm>
 #include <sstream>

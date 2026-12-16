@@ -5,6 +5,7 @@
 #pragma once
 
 #include <cmath>
+#include <OptiXToolkit/ImageSource/DeviceMandelbrotCompat.h>
 #include <vector_types.h>
 
 namespace imageSource {

@@ -45,6 +45,8 @@ target_sources(ImageSource
   include/OptiXToolkit/ImageSource/DeviceConstantImage.h
   include/OptiXToolkit/ImageSource/DeviceConstantImageParams.h
   include/OptiXToolkit/ImageSource/DeviceMandelbrotImage.h
+  include/OptiXToolkit/ImageSource/DeviceMandelbrotImageKernels.h
+  include/OptiXToolkit/ImageSource/DeviceMandelbrotCompat.h
   include/OptiXToolkit/ImageSource/DeviceMandelbrotParams.h
   include/OptiXToolkit/ImageSource/ImageHelpers.h
   include/OptiXToolkit/ImageSource/ImageSource.h
